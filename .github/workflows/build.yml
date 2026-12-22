@@ -19,6 +19,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Ambil HDRI dari Poly Haven (CC0)
+        run: |
+          mkdir -p assets
+          if [ ! -f assets/sky.hdr ]; then
+            curl -fL -A "game-godot-build" -o assets/sky.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr
+          fi
+
       - name: Pasang Godot dan export template
         run: |
           BASE=https://github.com/godotengine/godot/releases/download/${GODOT}-stable
