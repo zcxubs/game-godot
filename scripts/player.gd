@@ -1,25 +1,27 @@
-extends CharacterBody2D
+extends Node3D
 
-const RADIUS := 40.0
+const LIMIT := 95.0
+const LOOK_SPEED := 0.005
 
-@export var speed := 400.0
+@export var speed := 5.0
 var joystick
+var _camera: Camera3D
 
 func _ready() -> void:
-	var shape := CircleShape2D.new()
-	shape.radius = RADIUS
-	var collision := CollisionShape2D.new()
-	collision.shape = shape
-	add_child(collision)
+	_camera = Camera3D.new()
+	_camera.position.y = 1.6
+	add_child(_camera)
 
-func _physics_process(_delta: float) -> void:
-	var direction: Vector2 = joystick.direction
-	if direction == Vector2.ZERO:
-		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	velocity = direction * speed
-	move_and_slide()
-	var area := get_viewport_rect().size
-	position = position.clamp(Vector2.ONE * RADIUS, area - Vector2.ONE * RADIUS)
+# Geser sisi kanan layar untuk menoleh
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag and event.index != joystick.finger:
+		rotate_y(-event.relative.x * LOOK_SPEED)
+		_camera.rotation.x = clampf(_camera.rotation.x - event.relative.y * LOOK_SPEED, -1.4, 1.4)
 
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, RADIUS, Color.ORANGE)
+func _process(delta: float) -> void:
+	var input: Vector2 = joystick.direction
+	if input == Vector2.ZERO:
+		input = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	position += basis * Vector3(input.x, 0, input.y) * speed * delta
+	position.x = clampf(position.x, -LIMIT, LIMIT)
+	position.z = clampf(position.z, -LIMIT, LIMIT)
