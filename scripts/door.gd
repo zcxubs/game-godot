@@ -5,14 +5,15 @@ var _hinges: Array[Node3D] = []
 var _outlines: Array[MeshInstance3D] = []
 
 func _ready() -> void:
+	position.z = -0.04
 	_leaf(-0.95, 1.0)
 	_leaf(0.95, -1.0)
 
-func _bar(parent: Node3D, pos: Vector3, size: Vector3, color: Color, glow := false) -> MeshInstance3D:
+func _bar(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	# Tanpa hitung cahaya, sama seperti bagian toko lainnya
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	if glow:
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	if color.a < 1.0:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var box := BoxMesh.new()
@@ -41,18 +42,18 @@ func _leaf(x: float, side: float) -> void:
 	collision.position = Vector3(side * 0.47, 1.15, 0)
 	body.add_child(collision)
 
-	var frame := Color(0.62, 0.62, 0.56)
+	var frame := Color(0.82, 0.8, 0.7)
 	for px in [0.04, 0.9]:
 		_bar(hinge, Vector3(side * px, 1.15, 0), Vector3(0.08, 2.3, 0.07), frame)
 	for py in [0.05, 1.05, 2.26]:
-		_bar(hinge, Vector3(side * 0.47, py, 0), Vector3(0.94, 0.09, 0.07), frame)
-	_bar(hinge, Vector3(side * 0.47, 1.15, 0), Vector3(0.86, 2.2, 0.02), Color(0.6, 0.75, 0.8, 0.18))
-	_bar(hinge, Vector3(side * 0.82, 1.1, 0.07), Vector3(0.04, 0.45, 0.04), Color(0.8, 0.8, 0.75))
+		_bar(hinge, Vector3(side * 0.47, py, 0), Vector3(0.94, 0.09, 0.07), frame.darkened(0.08))
+	_bar(hinge, Vector3(side * 0.47, 1.15, 0), Vector3(0.86, 2.2, 0.02), Color(0.7, 0.85, 0.9, 0.12))
+	_bar(hinge, Vector3(side * 0.82, 1.1, 0.07), Vector3(0.04, 0.45, 0.04), Color(0.35, 0.36, 0.36))
 
 	for px in [0.0, 0.94]:
-		_outlines.append(_bar(hinge, Vector3(side * px, 1.15, 0.06), Vector3(0.025, 2.33, 0.025), Color.WHITE, true))
+		_outlines.append(_bar(hinge, Vector3(side * px, 1.15, 0.06), Vector3(0.025, 2.33, 0.025), Color.WHITE))
 	for py in [0.0, 2.31]:
-		_outlines.append(_bar(hinge, Vector3(side * 0.47, py, 0.06), Vector3(0.96, 0.025, 0.025), Color.WHITE, true))
+		_outlines.append(_bar(hinge, Vector3(side * 0.47, py, 0.06), Vector3(0.96, 0.025, 0.025), Color.WHITE))
 	highlight(false)
 
 func highlight(on: bool) -> void:
