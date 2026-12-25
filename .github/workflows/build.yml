@@ -19,12 +19,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Ambil HDRI dari Poly Haven (CC0)
+      - name: Buat model dan cahaya toko
         run: |
-          mkdir -p assets
-          if [ ! -f assets/sky.hdr ]; then
-            curl -fL -A "game-godot-build" -o assets/sky.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr
-          fi
+          sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra
+          pip install -q numpy pillow
+          python3 tools/gen.py
 
       - name: Pasang Godot dan export template
         run: |
